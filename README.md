@@ -67,7 +67,16 @@ After the two install lines, in `$SFI_PATH/my-city`:
 
 #### Claude Code
 
+With a rig that rig-setup added, in `$SFI_PATH/my-city`:
+
+- Run `bash .agents/skills/factory-gap-analysis/scripts/city-fingerprint.sh` and note the checksum.
+- Run `/factory-gap-analysis`. It writes `docs/gap-analysis-<rig>.md` with five to eight rows ranked 1 to N, each with a layer, a test and a source. [examples/gap-analysis-tidewatch.md](examples/gap-analysis-tidewatch.md) shows the shape.
+- Run the fingerprint again: the checksum is the same, and `docs/capability-map.md`, if you have one, is unchanged.
+- With the city stopped (`gc stop` in my-city), the skill says the city isn't running and writes nothing.
+
 #### Codex
+
+- The same checks with `$factory-gap-analysis`. Its one question, which rig to read when there are several, comes as a numbered list.
 
 ## Contributing
 
