@@ -8,7 +8,8 @@
 #
 # Exits 0 when ready, 2 when SFI_PATH, gc or jq is missing, 3 when the city
 # isn't running, 4 when the rig isn't there or its task store isn't set up,
-# and 5 when there are several rigs and none was named.
+# 5 when there are several rigs and none was named, 6 when gc rig list fails
+# or prints no rig list, and 7 when there is no city at $SFI_PATH/my-city.
 set -euo pipefail
 
 if [ -z "${SFI_PATH:-}" ]; then
@@ -25,7 +26,7 @@ done
 city="$SFI_PATH/my-city"
 if [ ! -f "$city/city.toml" ]; then
   echo "No city at $city. The course's W3 step creates it." >&2
-  exit 3
+  exit 7
 fi
 
 # A stopped city still exits 0 with ok=true, so the two fields decide.
@@ -35,7 +36,11 @@ if ! printf '%s' "$status" | jq -e '.controller.running == true and .health.usab
   exit 3
 fi
 
-rigs=$(gc rig list --json --city "$city" 2>/dev/null) || rigs='{}'
+if ! rigs=$(gc rig list --json --city "$city" 2>/dev/null) ||
+  ! printf '%s' "$rigs" | jq -e '.rigs | type == "array"' >/dev/null 2>&1; then
+  echo "gc rig list --json --city $city failed, so the city's rigs are unknown. Run it to see the error, then run this skill again." >&2
+  exit 6
+fi
 # Rigs with a task store, one "name<TAB>path" line each.
 ready=$(printf '%s' "$rigs" | jq -r '.rigs[]? | select(.hq != true and .beads != "not initialized") | "\(.name)\t\(.path)"')
 

@@ -28,7 +28,9 @@ case "$1 $2" in
     else
       echo '{"ok":true,"controller":{"running":true},"health":{"usable":true}}'
     fi ;;
-  "rig list") cat "$state/rigs.json" ;;
+  "rig list")
+    [ ! -f "$state/rig-list-fails" ] || exit 1
+    cat "$state/rigs.json" ;;
   "import list")
     [ ! -f "$state/import-fails" ] || exit 1
     cat "$state/imports.txt" ;;
@@ -88,6 +90,8 @@ lacks() {
 
 # check-city.sh
 check 2 "check-city without SFI_PATH" env -u SFI_PATH bash "$scripts/check-city.sh"
+check 7 "check-city with no city" env SFI_PATH="$tmp/nowhere" bash "$scripts/check-city.sh"
+contains "check-city names the step that creates the city" "W3"
 touch "$FAKE_GC_DIR/down"
 rigs '[]'
 check 3 "check-city on a stopped city" bash "$scripts/check-city.sh"
@@ -104,6 +108,14 @@ check 5 "check-city with two rigs and no name" bash "$scripts/check-city.sh"
 contains "check-city lists the rigs" "api"
 check 0 "check-city with two rigs and a name" bash "$scripts/check-city.sh" api
 contains "check-city picks the named rig" "RIG=api"
+touch "$FAKE_GC_DIR/rig-list-fails"
+check 6 "check-city with a failed rig list" bash "$scripts/check-city.sh"
+lacks "check-city doesn't read a failed rig list as no rig" "rig-setup"
+rm "$FAKE_GC_DIR/rig-list-fails"
+cp "$FAKE_GC_DIR/rigs.json" "$tmp/rigs.json"
+echo "not json" > "$FAKE_GC_DIR/rigs.json"
+check 6 "check-city with an unreadable rig list" bash "$scripts/check-city.sh"
+mv "$tmp/rigs.json" "$FAKE_GC_DIR/rigs.json"
 
 # read-factory.sh
 check 0 "read-factory" bash "$scripts/read-factory.sh"
