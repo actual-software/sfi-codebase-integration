@@ -76,9 +76,24 @@ Contributors can run `rig-setup/scripts/self-test.sh`, which puts the scripts th
 
 ### feature-build
 
+With a rig that rig-setup added, in `$SFI_PATH/my-city`:
+
+- The watcher's self-test needs no rig: `bash .agents/skills/feature-build/scripts/self-test.sh` replays a finished, a blocked and a timed-out run through it with a stand-in gc and bd.
+- The watcher answers without a run: `bash .agents/skills/feature-build/scripts/watch-run.sh --help` prints its options and exit codes, and `--run x --rig nope` exits 1 naming the missing rig.
+- An idea starts a run: a task appears in the rig's store (`bd list` in the rig), the sling prints a `workflow_id`, and `plans/<slug>/build/` appears in the rig.
+- The watcher's first line gives the run's state, later lines name each step as it starts and finishes, and a finished run ends on a `done:` line naming `factory-run.md`, with exit 0. The skill then summarizes that report and lists the run's commits.
+- A run made to block ends on a `blocked:` line with its reason, and exit 2. To make one, start `build-basic` by hand with `--var interaction_mode=never`, which its first step refuses.
+- A requirements document and a plan each reach the start command, with `requirements_path` (and `plan_path` for a plan) on the sling the skill shows before it runs anything.
+
 #### Claude Code
 
+- A plain request to build something doesn't start the skill. Only `/feature-build` does, since it sets `disable-model-invocation`.
+- The watcher runs under the Monitor tool, and each of its lines shows up while you keep working. After 25 minutes it's started again with `--after`.
+
 #### Codex
+
+- A plain request doesn't start the skill. Only `$feature-build` or the `/skills` picker does, since `agents/openai.yaml` turns implicit invocation off.
+- Each watcher call returns within five minutes (`--limit 240`), and the next call passes `--after` from the last line.
 
 ### factory-gap-analysis
 

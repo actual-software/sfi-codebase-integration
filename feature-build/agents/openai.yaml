@@ -1,0 +1,4 @@
+# feature-build starts paid factory runs, so Codex runs it only when the
+# participant names it ($feature-build or the /skills picker).
+policy:
+  allow_implicit_invocation: false
