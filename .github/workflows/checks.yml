@@ -45,3 +45,22 @@ jobs:
           .github/scripts/lint-shell.sh --self-test
       - name: Lint shell scripts
         run: .github/scripts/lint-shell.sh
+
+  self-tests:
+    name: Skill self-tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run each skill's scripts/self-test.sh
+        run: |
+          shopt -s nullglob
+          tests=(*/scripts/self-test.sh)
+          if [ "${#tests[@]}" -eq 0 ]; then
+            echo "no skill has a scripts/self-test.sh yet"
+            exit 0
+          fi
+          for test in "${tests[@]}"; do
+            echo "::group::$test"
+            "$test"
+            echo "::endgroup::"
+          done

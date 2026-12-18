@@ -53,9 +53,26 @@ After the two install lines, in `$SFI_PATH/my-city`:
 
 ### rig-setup
 
+Run it twice: once on a folder already on your computer and once on a git address to clone. After each run, with `$RIG_PATH` the folder it reports:
+
+- `$RIG_PATH/.git/info/exclude` lists `/.beads/`, `/.gc/` and the other factory files, plus `/.gitignore` when your project tracks none.
+- `gc rig list --city "$SFI_PATH/my-city"` shows the rig, and `gc rig list --json --city "$SFI_PATH/my-city"` gives it `"beads": "initialized"`.
+- `git -C "$RIG_PATH" status --short` prints nothing, and `git -C "$RIG_PATH" log --oneline -1` shows your own latest commit, never `bd init: initialize beads issue tracking`.
+- `$RIG_PATH/docs/` holds `PROJECT_OVERVIEW.md` and `PROJECT_MANIFEST.md`, and `$SFI_PATH/my-city/docs/` holds `SOFTWARE_FACTORY_MANIFEST.md`.
+- With the harness answered yes, `cd "$RIG_PATH" && bd show <task id>` shows the harness task, and `$SFI_PATH/my-city/docs/harness-task-<rig>.md` holds its text.
+- A clone sits at `$SFI_PATH/<rig>`, beside the city, and `git -C "$RIG_PATH" symbolic-ref --short refs/remotes/origin/HEAD` names its default branch.
+
+Contributors can run `rig-setup/scripts/self-test.sh`, which puts the scripts through both cases with a stand-in `gc` under a temporary home.
+
 #### Claude Code
 
+- `/rig-setup` asks its four questions in one menu.
+- In a city whose agents run Claude Code, `codex-trust.sh` reports that nothing was needed.
+
 #### Codex
+
+- `$rig-setup` asks its four questions as one numbered list.
+- In a city whose agents run Codex, `${CODEX_HOME:-~/.codex}/config.toml` gains one `[projects."<rig folder>"]` entry with `trust_level = "trusted"`, and a second run adds none.
 
 ### feature-build
 
@@ -84,7 +101,7 @@ With a rig that rig-setup added, in `$SFI_PATH/my-city`:
 - `SKILL.md` frontmatter carries `name` (the folder's name), `description`, `license`, `allowed-tools`, `metadata` with a quoted `version`, and `compatibility`. A skill that starts paid runs also sets `disable-model-invocation: true` for Claude Code, and `allow_implicit_invocation: false` under `policy` in its `agents/openai.yaml` for Codex.
 - Every `gc` command a skill runs ends with `--city "$SFI_PATH/my-city"`, so it matches a read-only `allowed-tools` entry and always acts on your course city, whatever folder the agent started in.
 - manifest-generator is installed beside these skills and followed, never copied in. Course material stays out of this repository too.
-- Before opening a pull request, run what CI runs: `python3 .github/scripts/check-skills.py` (needs PyYAML) and `.github/scripts/lint-shell.sh` (needs ShellCheck). Each also takes `--self-test`.
+- Before opening a pull request, run what CI runs: `python3 .github/scripts/check-skills.py` (needs PyYAML) and `.github/scripts/lint-shell.sh` (needs ShellCheck). Each also takes `--self-test`. CI also runs each skill's `scripts/self-test.sh`, when the skill has one.
 - Changes reach `main` through pull requests, and CI checks each one.
 
 ## License
