@@ -55,6 +55,8 @@ Run `bash .agents/skills/factory-gap-analysis/scripts/check-city.sh`, adding the
 | 3 | The city isn't running | Tell the participant to start it (`gc start` in `$SFI_PATH/my-city`, the course's start step), and stop |
 | 4 | No such rig, or its task store isn't set up | Point the participant at `rig-setup`, and stop |
 | 5 | Several rigs, none named | Ask which one (the script lists them), then run it again with that name |
+| 6 | `gc rig list` failed, so the rigs are unknown | Pass on the message and stop; this isn't a missing rig, so don't send the participant to `rig-setup` |
+| 7 | No city at `$SFI_PATH/my-city` | Tell the participant the course's W3 step creates it, and stop |
 
 Then run `bash .agents/skills/factory-gap-analysis/scripts/city-fingerprint.sh` and keep the checksum it prints for step 6.
 
