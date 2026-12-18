@@ -21,7 +21,7 @@ provider=$(awk '
   ws && /^[[:space:]]*provider[[:space:]]*=/ {
     sub(/^[^=]*=[[:space:]]*/, "")
     sub(/#.*/, "")
-    gsub(/"/, "")
+    gsub(/["\047]/, "")
     sub(/[[:space:]]+$/, "")
     print
     exit

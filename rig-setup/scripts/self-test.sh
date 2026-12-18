@@ -157,5 +157,12 @@ require "the entry trusts the folder" grep -qxF 'trust_level = "trusted"' "$CODE
 sed -i.bak 's/^provider = "codex"$/  provider = "codex"  # provider note  /' "$city/city.toml"
 expect 0 "a Codex provider line with a trailing comment is accepted" "$scripts/codex-trust.sh" "$folder"
 require "the commented provider line still trusts a new folder" grep -qxF "[projects.\"$folder\"]" "$CODEX_HOME/config.toml"
+printf "[workspace]\n  provider = 'codex'  # provider note  \n" > "$city/city.toml"
+single_quoted="$tmp/code/single-quoted"
+mkdir -p "$single_quoted"
+expect 0 "a single-quoted Codex provider is accepted" "$scripts/codex-trust.sh" "$single_quoted"
+require "the single-quoted provider trusts a new folder" grep -qxF "[projects.\"$single_quoted\"]" "$CODEX_HOME/config.toml"
+expect 0 "a second single-quoted run is accepted" "$scripts/codex-trust.sh" "$single_quoted"
+require "the single-quoted entry appears once" test "$(grep -cxF "[projects.\"$single_quoted\"]" "$CODEX_HOME/config.toml")" -eq 1
 
 echo "self-test: $passed checks passed"
