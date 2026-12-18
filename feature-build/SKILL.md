@@ -116,7 +116,7 @@ Its first line gives the run's state. Each later line is a step started or finis
 | 3 | The time limit passed with the run still going | Run it again with the `--after` cursor from its last line |
 | 1 | A usage error, or gc or bd gave no answer | Show the line, and check the city as in step 1 |
 
-- **Claude Code:** run it with the Monitor tool, `--limit 1500` and a 25-minute timeout, so each line reaches the participant as it happens while they keep working. Pass each line on in a short sentence. On exit 3, start it again with `--after`.
+- **Claude Code:** run it with the Monitor tool, `--limit 1500` and a 27-minute timeout (`timeout_ms` 1620000), so each line reaches the participant as it happens while they keep working. The Monitor stops a script at its timeout, and the extra two minutes let the watcher print its last line, with the `--after` cursor, first. Pass each line on in a short sentence. On exit 3, start it again with `--after`.
 - **Codex:** run it in the foreground with `--limit 240`, so it returns within five minutes. Report its lines in a sentence or two, then run it again with `--after` from its last line, until it exits 0 or 2. When the participant asks something in between, answer, then go back to watching.
 
 A `mail for you` line is a message for the participant: `gc mail inbox --city "$SFI_PATH/my-city"` lists it, and `gc mail read <id> --city "$SFI_PATH/my-city"` shows it.
@@ -137,7 +137,7 @@ Once the participant says they've acted, watch again with the `--after` cursor f
 
 ## 8. When the run finishes
 
-Read `<rig path>/plans/<slug>/build/factory-run.md`, the run's final report, and summarize it: what was built, how it was tested, what's still open and anything the run left undone. When that file is missing, say so and list the files the run wrote.
+When the `done:` line says `with outcome fail`, say first that the run finished with a failure. Then read `<rig path>/plans/<slug>/build/factory-run.md`, the run's final report, and summarize it: what was built, how it was tested, what's still open and anything the run left undone. When that file is missing, say so and list the files the run wrote.
 
 Then list the commits made on the rig's default branch since the run started. `created_at` on the run's root task is the start:
 
