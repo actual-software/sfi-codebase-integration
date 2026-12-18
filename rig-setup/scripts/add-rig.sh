@@ -46,7 +46,10 @@ if [ -n "$existing" ]; then
   fi
   echo "$name is already a rig at $path, so only the checks run"
 else
-  (cd "$city" && gc rig add "$path" --name "$name" --default-branch "$branch" --city "$city")
+  if ! (cd "$city" && gc rig add "$path" --name "$name" --default-branch "$branch" --city "$city"); then
+    echo "gc rig add failed" >&2
+    exit 1
+  fi
 fi
 
 if git -C "$path" ls-files --error-unmatch .gitignore >/dev/null 2>&1; then

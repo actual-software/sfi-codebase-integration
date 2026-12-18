@@ -37,6 +37,10 @@ case "$1 $2" in
     cat "$FAKE_GC_DIR/added" >> "$FAKE_GC_DIR/rigs"
     : > "$FAKE_GC_DIR/added" ;;
   "rig add")
+    if [ -f "$FAKE_GC_DIR/add-fails" ]; then
+      echo "stand-in gc: rig add failed" >&2
+      exit 2
+    fi
     path=$3 name=$5
     mkdir -p "$path/.beads" "$path/.gc"
     echo "prefix: x" > "$path/.beads/config.yaml"
@@ -119,6 +123,11 @@ other="$tmp/code/other"
 new_repo "$other"
 expect 1 "a rig name already used for another folder is refused" "$scripts/add-rig.sh" "$other" shop-api main
 
+touch "$FAKE_GC_DIR/add-fails"
+expect 1 "a failed gc rig add is a check failure, even when gc exits 2" "$scripts/add-rig.sh" "$other" other main
+require "the failed add is explained" grep -qF "gc rig add failed" "$tmp/out"
+rm "$FAKE_GC_DIR/add-fails"
+
 # The same add without the exclude file is caught
 expect 1 "a rig added without the exclude file fails its checks" "$scripts/add-rig.sh" "$other" other main
 
@@ -145,5 +154,8 @@ expect 0 "a Codex city gets a trust entry" "$scripts/codex-trust.sh" "$clone"
 expect 0 "a second run is accepted" "$scripts/codex-trust.sh" "$clone"
 require "the entry appears once" test "$(grep -cxF "[projects.\"$clone\"]" "$CODEX_HOME/config.toml")" -eq 1
 require "the entry trusts the folder" grep -qxF 'trust_level = "trusted"' "$CODEX_HOME/config.toml"
+sed -i.bak 's/^provider = "codex"$/  provider = "codex"  # provider note  /' "$city/city.toml"
+expect 0 "a Codex provider line with a trailing comment is accepted" "$scripts/codex-trust.sh" "$folder"
+require "the commented provider line still trusts a new folder" grep -qxF "[projects.\"$folder\"]" "$CODEX_HOME/config.toml"
 
 echo "self-test: $passed checks passed"

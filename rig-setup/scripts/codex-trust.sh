@@ -16,7 +16,17 @@ fi
 city="$SFI_PATH/my-city"
 path=$(cd "$1" && pwd -P)
 
-provider=$(awk '/^\[/ { ws = ($0 == "[workspace]") } ws && /^[[:space:]]*provider[[:space:]]*=/ { sub(/^[^=]*=[[:space:]]*/, ""); gsub(/"/, ""); print; exit }' "$city/city.toml")
+provider=$(awk '
+  /^\[/ { ws = ($0 == "[workspace]") }
+  ws && /^[[:space:]]*provider[[:space:]]*=/ {
+    sub(/^[^=]*=[[:space:]]*/, "")
+    sub(/#.*/, "")
+    gsub(/"/, "")
+    sub(/[[:space:]]+$/, "")
+    print
+    exit
+  }
+' "$city/city.toml")
 if [ "$provider" != codex ]; then
   echo "not needed: the city's agents run on '${provider:-the default provider}', not Codex"
   exit 0
