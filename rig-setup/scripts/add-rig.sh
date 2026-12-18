@@ -69,13 +69,21 @@ else
   check fail "git status --short lists the files above"
 fi
 
-entry=$(rig_entry "$name") || entry=""
+# gc rig list reads a cache, so a rig added a moment ago can take a few
+# seconds to appear.
+entry="" store=""
+for _ in $(seq 30); do
+  entry=$(rig_entry "$name") || entry=""
+  store=$(printf '%s' "$entry" | jq -r '.beads // empty' 2>/dev/null) || store=""
+  [ "$store" = initialized ] && break
+  sleep 2
+done
 if [ -z "$entry" ]; then
-  check fail "gc rig list doesn't show $name"
-elif [ "$(printf '%s' "$entry" | jq -r '.beads')" = initialized ]; then
+  check fail "gc rig list still doesn't show $name after a minute"
+elif [ "$store" = initialized ]; then
   check ok "gc rig list shows $name with its task store initialized"
 else
-  check fail "gc rig list shows $name, but its task store reads '$(printf '%s' "$entry" | jq -r '.beads')'"
+  check fail "gc rig list shows $name, but its task store reads '${store:-nothing}'"
 fi
 
 exit "$failed"

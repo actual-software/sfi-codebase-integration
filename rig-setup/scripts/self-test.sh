@@ -31,8 +31,11 @@ case "$1 $2" in
       echo '{"controller":{"running":true},"health":{"usable":true}}'
     fi ;;
   "rig list")
-    touch "$FAKE_GC_DIR/rigs"
-    jq -cs '{ok: true, rigs: .}' "$FAKE_GC_DIR/rigs" ;;
+    # Like gc's cache, a rig added a moment ago shows from the next call on.
+    touch "$FAKE_GC_DIR/rigs" "$FAKE_GC_DIR/added"
+    jq -cs '{ok: true, rigs: .}' "$FAKE_GC_DIR/rigs"
+    cat "$FAKE_GC_DIR/added" >> "$FAKE_GC_DIR/rigs"
+    : > "$FAKE_GC_DIR/added" ;;
   "rig add")
     path=$3 name=$5
     mkdir -p "$path/.beads" "$path/.gc"
@@ -43,7 +46,7 @@ case "$1 $2" in
       git -C "$path" add -A
       git -C "$path" commit -qm "bd init: initialize beads issue tracking"
     fi
-    jq -cn --arg n "$name" --arg p "$path" '{name: $n, path: $p, beads: "initialized"}' >> "$FAKE_GC_DIR/rigs"
+    jq -cn --arg n "$name" --arg p "$path" '{name: $n, path: $p, beads: "initialized"}' >> "$FAKE_GC_DIR/added"
     echo "Rig added." ;;
   *) echo "stand-in gc: unexpected call: $*" >&2; exit 64 ;;
 esac
